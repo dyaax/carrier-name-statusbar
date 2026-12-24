@@ -1,0 +1,17 @@
+# Carrier Name Status Bar settings.
+# After editing by hand, run as root: carrierbar apply
+
+# 1 = on, 0 = off (Samsung's clock everywhere)
+ENABLED=1
+
+# Which name to show:
+#   lockscreen  exactly what Samsung shows on the lock screen
+#   data        the SIM currently used for mobile data
+#   sim1, sim2  that SIM only
+#   both        both names, for example: A1 SRB | mts
+CARRIER=lockscreen
+
+# Where to show it:
+#   home    on the home screen only, the clock returns in apps
+#   always  everywhere except the lock screen
+SHOW=home

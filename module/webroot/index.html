@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier Name Status Bar</title>
+<style>
+:root { color-scheme: light dark; --bg: #f6f6f8; --card: #fff; --text: #17171a; --dim: #66666d; --line: #e6e6ea; --accent: #0b6bdc; --warn: #a53a00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #17171a; --text: #f4f4f6; --dim: #a0a0a8; --line: #2a2a2f; --accent: #5ea6ff; --warn: #ffab7a; } }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 48px 12px 32px; background: var(--bg); color: var(--text); font: 17px/1.35 system-ui, sans-serif; }
+main { max-width: 560px; margin: auto; }
+h1 { font-size: 26px; font-weight: 600; margin: 0 12px 20px; }
+h2 { font-size: 14px; font-weight: 600; color: var(--dim); margin: 24px 12px 8px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.card { background: var(--card); border-radius: 24px; padding: 2px 20px; }
+label { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 10px 0; }
+label + label { border-top: 1px solid var(--line); }
+label span { flex: 1; }
+small { display: block; color: var(--dim); font-size: 14px; }
+input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+#note { margin: 0 12px 16px; font-size: 15px; color: var(--warn); }
+#note:empty { display: none; }
+fieldset:disabled .card { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+<h1>Carrier Name Status Bar</h1>
+<p id="note" role="status"></p>
+<div class="card"><label><span>Show carrier name</span><input type="checkbox" id="enabled"></label></div>
+<fieldset id="options">
+<h2>Name to show</h2>
+<div class="card">
+<label><span>Same as lock screen</span><input type="radio" name="carrier" value="lockscreen"></label>
+<label><span>Mobile data SIM</span><input type="radio" name="carrier" value="data"></label>
+<label><span>SIM 1</span><input type="radio" name="carrier" value="sim1"></label>
+<label><span>SIM 2</span><input type="radio" name="carrier" value="sim2"></label>
+<label><span>Both SIMs<small>For example: A1 SRB | mts</small></span><input type="radio" name="carrier" value="both"></label>
+</div>
+<h2>Where to show it</h2>
+<div class="card">
+<label><span>Home screen only<small>The clock returns in apps</small></span><input type="radio" name="show" value="home"></label>
+<label><span>Everywhere<small>Except the lock screen</small></span><input type="radio" name="show" value="always"></label>
+</div>
+</fieldset>
+</main>
+<script>
+const CTL = 'sh /data/adb/modules/carrier_statusbar/ctl.sh ';
+const NOTES = {
+  'not-loaded': 'Not active yet. In LSPosed, enable Carrier Name Status Bar with scope System UI, then reboot.',
+  'app-missing': 'The LSPosed app is missing. Install the module ZIP again.',
+  'unsupported': 'This SystemUI version is not supported, so the clock was left as it is.'
+};
+const $ = id => document.getElementById(id);
+const radios = [...document.querySelectorAll('input[type=radio]')];
+let calls = 0;
+
+function run(args) {
+  return new Promise((resolve, reject) => {
+    if (!window.ksu) return reject(new Error('Open this page from the KernelSU Next app.'));
+    const name = 'cb' + calls++;
+    window[name] = (code, out, err) => {
+      delete window[name];
+      code === 0 ? resolve(out) : reject(new Error(err || 'Command failed (' + code + ')'));
+    };
+    ksu.exec(CTL + args, '{}', name);
+  });
+}
+
+async function load() {
+  const s = Object.fromEntries((await run('status')).trim().split('\n').map(l => l.split('=')));
+  $('enabled').checked = s.enabled === '1';
+  $('options').disabled = s.enabled !== '1';
+  for (const r of radios) r.checked = s[r.name] === r.value;
+  $('note').textContent = NOTES[s.hook] || '';
+}
+
+const fail = e => { $('note').textContent = e.message; };
+const change = args => run(args).then(load).catch(fail);
+$('enabled').onchange = e => change(e.target.checked ? 'on' : 'off');
+for (const r of radios) r.onchange = () => change(r.name + ' ' + r.value);
+load().catch(fail);
+</script>
+</body>
+</html>

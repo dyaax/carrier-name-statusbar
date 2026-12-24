@@ -1,0 +1,4 @@
+build/
+dist/
+signing/
+__pycache__/
