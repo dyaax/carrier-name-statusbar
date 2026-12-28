@@ -1,4 +1,4 @@
-# Carrier Name Status Bar (One UI 7 and 9)
+# Carrier Name Status Bar (One UI 7, 8.5 and 9)
 
 A KernelSU Next module that shows the carrier name in place of the status bar clock on the home
 screen. In apps the clock comes back. The lock screen and the notification panel stay as Samsung
@@ -15,18 +15,27 @@ spacing are the stock ones. There is no overlay, and no system file is changed.
 
 ![Status bar with the carrier name A1 • MTEL in place of the clock](images/lockscreen.png)
 
-**[Download the latest release](https://github.com/dyaax/carrier-name-statusbar/releases/latest)**
+**Download**
 
-One ZIP for both versions. Tested on one phone, a Galaxy S10+ (SM-G975F) with LSPosed 2.2.3:
+- One UI 7 and 9: [latest release](https://github.com/dyaax/carrier-name-statusbar/releases/latest) (1.1.0)
+- One UI 8.5: [1.2.0 beta](https://github.com/dyaax/carrier-name-statusbar/releases/tag/v1.2.0), not yet run on a phone
 
-| | ROM | Module version tested |
+Supported versions:
+
+| | How it was checked | Module version |
 |---|---|---|
-| One UI 9 / Android 17 | UN1CA 3.2.1, Zygisk Next | 1.1.0 |
-| One UI 7 / Android 15 | ExtremeROM Nexus 2.6.1, ReZygisk | 1.0.0 |
+| One UI 9 / Android 17 | Run on a Galaxy S10+ (UN1CA 3.2.1, Zygisk Next) | 1.1.0 |
+| One UI 8.5 / Android 16 | **Code check only, never run on a phone** (SystemUI from ApricityROM 8.5 Beta v2) | 1.2.0 |
+| One UI 7 / Android 15 | Run on a Galaxy S10+ (ExtremeROM Nexus 2.6.1, ReZygisk) | 1.0.0 |
 
-On One UI 7, version 1.1.0 was only checked against that ROM's SystemUI file, not run again. Other
-phones and ROMs are not tested, and the installer refuses other Android versions, One UI 8 included.
-Use it at your own risk, and read [If something goes wrong](#if-something-goes-wrong) first.
+Both phone tests used an SM-G975F with LSPosed 2.2.3. The hook has not changed since version 1.1.0.
+On One UI 7, versions after 1.0.0 were only checked against the SystemUI file. One UI 8.0 is not
+supported: it was not checked, and the installer refuses it, like all other versions. Other phones and
+ROMs are not tested. Use it at your own risk, and read
+[If something goes wrong](#if-something-goes-wrong) first.
+
+If you try the beta on One UI 8.5, please [open an issue](https://github.com/dyaax/carrier-name-statusbar/issues)
+and say whether it works.
 
 ## All variants
 
@@ -56,8 +65,8 @@ The pictures are from One UI 7, with notification icons hidden. One UI 9 looks t
 
 You need KernelSU Next, a Zygisk module (ReZygisk or Zygisk Next) and LSPosed.
 
-1. KernelSU Next > Modules > Install > `CarrierStatusBar-v1.1.0.zip` from the
-   [release page](https://github.com/dyaax/carrier-name-statusbar/releases/latest). Don't reboot yet.
+1. Download the ZIP for your One UI version, see the links at the top. Install it in KernelSU Next >
+   Modules > Install. Don't unzip it, and don't reboot yet.
 2. LSPosed > Modules > Carrier Name Status Bar > enable, and tick **System UI** only.
 3. Reboot.
 
@@ -128,7 +137,15 @@ Not touched: kernel, boot image, `/system`, SystemUI.apk, SIM and network settin
 
 ## Test results
 
-Both rounds had A1 in SIM 1 and MTEL (roaming, mobile data) in SIM 2.
+Both phone rounds had A1 in SIM 1 and MTEL (roaming, mobile data) in SIM 2.
+
+### One UI 8.5, version 1.2.0, 28 December 2026
+
+Not run on a phone. The SystemUI code was compared with One UI 9:
+
+- All 12 parts that the hook uses exist, and so do the Android methods it needs.
+- The code that writes the clock and passes on the carrier name works the same way.
+- The installer check was tested with simulated versions: it accepts 8.5 and refuses 8.0.
 
 ### One UI 9, version 1.1.0, 28 December 2026
 

@@ -1,6 +1,6 @@
 id=carrier_statusbar
-name=Carrier Name Status Bar (One UI 7 and 9)
-version=1.1.0
-versionCode=2
+name=Carrier Name Status Bar (One UI 7, 8.5 and 9)
+version=1.2.0
+versionCode=3
 author=Dya
 description=Shows the lock screen carrier name in place of the status bar clock on the home screen. Needs LSPosed: enable it there with scope System UI. Open the module page for settings. Action button = diagnostics.

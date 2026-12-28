@@ -155,7 +155,7 @@ def verify_target(systemui):
         check(w in found, f"{w[0].rsplit('/', 1)[1]}{w[1]}")
     # Optional: the hook looks for this one at run time.
     replays = (clock, "lastQSClockBellSound", sound) in found
-    print(f"  --  replays the last time event: {'yes (One UI 9)' if replays else 'no (One UI 7)'}")
+    print(f"  --  replays the last time event: {'yes (One UI 8.5 and 9)' if replays else 'no (One UI 7)'}")
 
 
 if __name__ == "__main__":

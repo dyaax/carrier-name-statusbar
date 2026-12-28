@@ -11,7 +11,7 @@ echo "state:   $(getprop gsm.sim.state)"
 echo "network: $(getprop gsm.operator.alpha)"
 echo "roaming: $(getprop gsm.operator.isroaming)"
 echo "== Lock screen name, as composed by Samsung"
-# One UI 7 | One UI 9
+# One UI 7 | One UI 8.5 and 9
 logcat -d -s CarrierTextController | grep -oE 'setCarrierText.*|location: Keyguard.*' | tail -n 1
 echo "== Hook log"
 sh "$MODDIR/ctl.sh" log | tail -n 15

@@ -31,7 +31,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * One UI 7 and 9 write the status bar clock text in one place only,
+ * One UI 7, 8.5 and 9 write the status bar clock text in one place only,
  * QSClockIndicatorView.notifyTimeChanged(QSClockBellSound). While the launcher is on top, this
  * writes the carrier name into that same view and skips the time. Font, size, tint, position and
  * the space reserved next to the notification icons stay Samsung's, because all of them are
@@ -82,7 +82,7 @@ public final class Hook implements IXposedHookLoadPackage {
     /** Set in start(): LSPosed creates this object before the process has a main looper. */
     private Handler main;
     private Object lastSound;
-    /** One UI 9 only: the time event that the clock replays when the window insets change. */
+    /** One UI 8.5 and 9: the time event that the clock replays when the window insets change. */
     private boolean replaysSound;
     private final Runnable checkHome = () -> guard("home", this::queryHome);
 

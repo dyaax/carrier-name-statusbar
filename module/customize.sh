@@ -5,11 +5,14 @@ TMPAPK=/data/local/tmp/$APK
 
 [ "$KSU" = true ] || abort "! This module is for KernelSU Next"
 [ "$BOOTMODE" = true ] || abort "! Install from the KernelSU Next app, not from recovery"
+ONEUI=$(getprop ro.build.version.oneui)
+[ -n "$ONEUI" ] || abort "! This is not a One UI ROM"
 case "$API" in
-  35|37) ;;
-  *) abort "! Needs One UI 7 (Android 15) or One UI 9 (Android 17), found API $API" ;;
+  35|37) OK=1 ;;
+  36) [ "$ONEUI" -ge 80500 ] && OK=1 || OK=0 ;;  # One UI 8.0 has the same API, but is unchecked
+  *) OK=0 ;;
 esac
-[ -n "$(getprop ro.build.version.oneui)" ] || abort "! This is not a One UI ROM"
+[ "$OK" = 1 ] || abort "! Needs One UI 7, 8.5 or 9, found One UI $ONEUI (API $API)"
 
 ui_print "- ROM: $(getprop ro.build.display.id)"
 [ -d /data/adb/modules/zygisk_lsposed ] || \
