@@ -17,6 +17,7 @@ import android.widget.TextView;
 
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -30,7 +31,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * One UI 7 writes the status bar clock text in one place only,
+ * One UI 7 and 9 write the status bar clock text in one place only,
  * QSClockIndicatorView.notifyTimeChanged(QSClockBellSound). While the launcher is on top, this
  * writes the carrier name into that same view and skips the time. Font, size, tint, position and
  * the space reserved next to the notification icons stay Samsung's, because all of them are
@@ -46,6 +47,7 @@ public final class Hook implements IXposedHookLoadPackage {
     private static final String SYSTEMUI = "com.android.systemui";
     private static final String CLOCK = "com.android.systemui.statusbar.policy.QSClockIndicatorView";
     private static final String SOUND = "com.android.systemui.statusbar.policy.QSClockBellSound";
+    private static final String REPLAYED_SOUND = "lastQSClockBellSound";
     private static final String CARRIER_CALLBACK = "com.android.keyguard.CarrierTextController$1";
     private static final String CARRIER_INFO =
             "com.android.keyguard.CarrierTextManager$CarrierTextCallbackInfo";
@@ -80,6 +82,8 @@ public final class Hook implements IXposedHookLoadPackage {
     /** Set in start(): LSPosed creates this object before the process has a main looper. */
     private Handler main;
     private Object lastSound;
+    /** One UI 9 only: the time event that the clock replays when the window insets change. */
+    private boolean replaysSound;
     private final Runnable checkHome = () -> guard("home", this::queryHome);
 
     private volatile boolean active;
@@ -103,8 +107,11 @@ public final class Hook implements IXposedHookLoadPackage {
             XposedHelpers.getStaticObjectField(XposedHelpers.findClass(TASKS, loader), "INSTANCE");
             XposedHelpers.findClass(TASK_LISTENER, loader);
             XposedHelpers.findClass(KEYGUARD_BAR, loader);
-            XposedHelpers.findClass(CLOCK, loader).getDeclaredMethod("notifyTimeChanged",
+            Class<?> clockClass = XposedHelpers.findClass(CLOCK, loader);
+            clockClass.getDeclaredMethod("notifyTimeChanged",
                     XposedHelpers.findClass(SOUND, loader));
+            replaysSound = Arrays.stream(clockClass.getDeclaredFields())
+                    .anyMatch(field -> field.getName().equals(REPLAYED_SOUND));
 
             XposedHelpers.findAndHookMethod(CARRIER_CALLBACK, loader, "updateCarrierInfo",
                     CARRIER_INFO, new XC_MethodHook() {
@@ -137,6 +144,8 @@ public final class Hook implements IXposedHookLoadPackage {
         if (context == null) start(clock.getContext());
         if (!active || !(everywhere || home) || carrier.isEmpty()) return false;
 
+        // Normally stored by the skipped method. An old one would bring back an old time.
+        if (replaysSound) XposedHelpers.setObjectField(clock, REPLAYED_SOUND, sound);
         float max = clock.getResources().getDisplayMetrics().widthPixels * MAX_WIDTH;
         String text = TextUtils.ellipsize(carrier, clock.getPaint(), max,
                 TextUtils.TruncateAt.END).toString();

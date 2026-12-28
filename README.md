@@ -1,4 +1,4 @@
-# Carrier Name Status Bar (One UI 7)
+# Carrier Name Status Bar (One UI 7 and 9)
 
 A KernelSU Next module that shows the carrier name in place of the status bar clock on the home
 screen. In apps the clock comes back. The lock screen and the notification panel stay as Samsung
@@ -17,15 +17,21 @@ spacing are the stock ones. There is no overlay, and no system file is changed.
 
 **[Download the latest release](https://github.com/dyaax/carrier-name-statusbar/releases/latest)**
 
-Built for and tested on: Galaxy S10+ (SM-G975F), ExtremeROM Nexus 2.6.1, One UI 7 / Android 15,
-KernelSU Next with ReZygisk and LSPosed 2.2.3. Other phones and ROMs are not tested, and the
-installer refuses Android versions other than 15. Use it at your own risk, and read
-[If something goes wrong](#if-something-goes-wrong) first.
+One ZIP for both versions. Tested on one phone, a Galaxy S10+ (SM-G975F) with LSPosed 2.2.3:
+
+| | ROM | Module version tested |
+|---|---|---|
+| One UI 9 / Android 17 | UN1CA 3.2.1, Zygisk Next | 1.1.0 |
+| One UI 7 / Android 15 | ExtremeROM Nexus 2.6.1, ReZygisk | 1.0.0 |
+
+On One UI 7, version 1.1.0 was only checked against that ROM's SystemUI file, not run again. Other
+phones and ROMs are not tested, and the installer refuses other Android versions, One UI 8 included.
+Use it at your own risk, and read [If something goes wrong](#if-something-goes-wrong) first.
 
 ## All variants
 
 Taken on a phone with A1 in SIM 1 and MTEL in SIM 2, which is also the mobile data SIM.
-Notification icons were hidden for the pictures.
+The pictures are from One UI 7, with notification icons hidden. One UI 9 looks the same.
 
 **Name to show**
 
@@ -48,9 +54,9 @@ Notification icons were hidden for the pictures.
 
 ## Install
 
-You need KernelSU Next, a Zygisk module (ReZygisk) and LSPosed.
+You need KernelSU Next, a Zygisk module (ReZygisk or Zygisk Next) and LSPosed.
 
-1. KernelSU Next > Modules > Install > `CarrierStatusBar-v1.0.0.zip` from the
+1. KernelSU Next > Modules > Install > `CarrierStatusBar-v1.1.0.zip` from the
    [release page](https://github.com/dyaax/carrier-name-statusbar/releases/latest). Don't reboot yet.
 2. LSPosed > Modules > Carrier Name Status Bar > enable, and tick **System UI** only.
 3. Reboot.
@@ -122,7 +128,27 @@ Not touched: kernel, boot image, `/system`, SystemUI.apk, SIM and network settin
 
 ## Test results
 
-Run on the phone above on 24 December 2026, with A1 in SIM 1 and MTEL (roaming, mobile data) in SIM 2.
+Both rounds had A1 in SIM 1 and MTEL (roaming, mobile data) in SIM 2.
+
+### One UI 9, version 1.1.0, 28 December 2026
+
+| # | Test | Result |
+|---|---|---|
+| 1 | Carrier replaces the clock on the home screen | Pass |
+| 2 | Clock returns in apps and in recents | Pass, 22 of 22 app switches |
+| 3 | Name is back after returning home | Pass, 12 of 12 screenshots, each right after a screen rotation |
+| 4 | Clock shows the current time after a minute on the home screen | Pass |
+| 5 | Lock screen and Quick Settings | Pass, Samsung's own `A1 • MTEL` and header |
+| 6 | All five name settings, off and on, "everywhere" | Pass |
+| 7 | Light and dark icon colours | Pass |
+| 8 | SIM 1 off and on, airplane mode on and off | Pass, no reboot needed |
+| 9 | Works after a reboot | Pass, one reboot |
+
+No hook errors and no crash were in the log. As on One UI 7, the clock can flash briefly if the screen
+rotates at the moment you go home. Not repeated on One UI 9: long names, many notifications at once,
+moving mobile data to the other SIM, and updating from an older version of the module.
+
+### One UI 7, version 1.0.0, 24 December 2026
 
 | # | Test | Result |
 |---|---|---|
@@ -145,7 +171,7 @@ A bug found and fixed on the way: right after leaving an app, the clock could st
 (1 of 12 tries with a screen rotation just before). With the fix, 24 of 24 tries ended correctly. If
 the screen rotates at the same moment, the clock can still be visible for about 0.2 seconds.
 
-Not tested:
+Not tested on either version:
 
 - Uninstalling, and disabling the module followed by a reboot. Only the mechanism was tested: when the
   module has not started in the current boot, the clock stays.
@@ -156,7 +182,8 @@ Not tested:
 ## Building
 
 `python build.py` needs JDK 17+ and the Android SDK, and writes the ZIP to `dist/`.
-`python build.py SystemUI.apk` also checks that everything the hook uses exists in that SystemUI.
+`python build.py SystemUI.apk` also checks that everything the hook uses exists in that SystemUI. It
+accepts several files at once.
 
 The first build creates its own signing key in `signing/`, which is not part of this repository. A ZIP
 you build yourself therefore can't update the released version: uninstall that one first. Keep your

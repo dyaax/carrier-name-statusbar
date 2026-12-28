@@ -12,6 +12,10 @@ public final class XposedHelpers {
     public static Object getObjectField(Object obj, String fieldName) {
         throw new UnsupportedOperationException("stub");
     }
+    public static void setObjectField(Object obj, String fieldName, Object value) {
+        throw new UnsupportedOperationException("stub");
+    }
+
     public static boolean getBooleanField(Object obj, String fieldName) {
         throw new UnsupportedOperationException("stub");
     }

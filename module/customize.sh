@@ -5,7 +5,10 @@ TMPAPK=/data/local/tmp/$APK
 
 [ "$KSU" = true ] || abort "! This module is for KernelSU Next"
 [ "$BOOTMODE" = true ] || abort "! Install from the KernelSU Next app, not from recovery"
-[ "$API" = 35 ] || abort "! Needs Android 15 / One UI 7 (API 35), found API $API"
+case "$API" in
+  35|37) ;;
+  *) abort "! Needs One UI 7 (Android 15) or One UI 9 (Android 17), found API $API" ;;
+esac
 [ -n "$(getprop ro.build.version.oneui)" ] || abort "! This is not a One UI ROM"
 
 ui_print "- ROM: $(getprop ro.build.display.id)"

@@ -1,7 +1,7 @@
 """Builds and verifies dist/CarrierStatusBar-v<version>.zip. Needs JDK 17+ and the Android SDK.
 
-Usage: python build.py [path/to/SystemUI.apk]
-With a SystemUI.apk, also checks that every class, method and field the hook uses exists in it.
+Usage: python build.py [path/to/SystemUI.apk ...]
+With SystemUI.apk files, also checks that every class, method and field the hook uses exists in them.
 """
 import os
 import re
@@ -153,12 +153,15 @@ def verify_target(systemui):
             dex.unlink()
     for w in sorted(wanted):
         check(w in found, f"{w[0].rsplit('/', 1)[1]}{w[1]}")
+    # Optional: the hook looks for this one at run time.
+    replays = (clock, "lastQSClockBellSound", sound) in found
+    print(f"  --  replays the last time event: {'yes (One UI 9)' if replays else 'no (One UI 7)'}")
 
 
 if __name__ == "__main__":
     apk_path = build_apk()
     zip_path, module_props = build_zip(apk_path)
     verify(apk_path, zip_path, module_props)
-    if len(sys.argv) > 1:
-        verify_target(Path(sys.argv[1]))
+    for target in sys.argv[1:]:
+        verify_target(Path(target))
     print(f"Built {zip_path} ({zip_path.stat().st_size} bytes)")
